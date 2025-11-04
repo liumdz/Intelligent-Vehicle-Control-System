@@ -1,14 +1,16 @@
 #include <gtest/gtest.h>
 #include <memory>
-#include <tuple>
+//#include <tuple>
 #include "Executor.hpp"
+#include "PoseEq.hpp"
+
 
 namespace adas {
 
 // 为Pose定义==运算符重载，便于测试中比较对象
-bool operator==(const Pose& lhs, const Pose& rhs) {
-    return std::tie(lhs.x, lhs.y, lhs.heading) == std::tie(rhs.x, rhs.y, rhs.heading);
-}
+//bool operator==(const Pose& lhs, const Pose& rhs) {
+   // return std::tie(lhs.x, lhs.y, lhs.heading) == std::tie(rhs.x, rhs.y, rhs.heading);
+//}
 
 // 测试套：ExecutorTest
 // 测试用例：当没有命令时，应返回初始姿态

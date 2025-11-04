@@ -7,7 +7,7 @@ namespace adas {
 struct Pose {
     int x;
     int y;
-    char heading;
+    char heading='E';
 };
 
 class Executor {

@@ -2,85 +2,50 @@
 
 namespace adas
 {
-
 PoseHandler::PoseHandler(const Pose& pose) noexcept
-    : pose(pose)
+    : point(pose.x, pose.y)
+    , facing(&Direction::GetDirection(pose.heading))
 {
 }
 
-void PoseHandler::Move() noexcept
+void PoseHandler::Move(void) noexcept
 {
-    if (pose.heading == 'E')
-    {
-        ++pose.x;
-    }
-    else if (pose.heading == 'W')
-    {
-        --pose.x;
-    }
-    else if (pose.heading == 'N')
-    {
-        ++pose.y;
-    }
-    else if (pose.heading == 'S')
-    {
-        --pose.y;
-    }
+    const Point& delta = facing->Move();
+    point += delta;  // 只移动1次，不翻倍
 }
 
 
-void PoseHandler::TurnLeft() noexcept
+void PoseHandler::TurnLeft(void) noexcept
 {
-    if (pose.heading == 'E')
-    {
-        pose.heading = 'N';
-    }
-    else if (pose.heading == 'N')
-    {
-        pose.heading = 'W';
-    }
-    else if (pose.heading == 'W')
-    {
-        pose.heading = 'S';
-    }
-    else if (pose.heading == 'S')
-    {
-        pose.heading = 'E';
-    }
+    facing = &(facing->LeftOne());
 }
 
-void PoseHandler::TurnRight() noexcept
+
+void PoseHandler::TurnRight(void) noexcept
 {
-    if (pose.heading == 'E')
-    {
-        pose.heading = 'S';
-    }
-    else if (pose.heading == 'S')
-    {
-        pose.heading = 'W';
-    }
-    else if (pose.heading == 'W')
-    {
-        pose.heading = 'N';
-    }
-    else if (pose.heading == 'N')
-    {
-        pose.heading = 'E';
-    }
-}
-Pose PoseHandler::Query() const noexcept
-{
-    return pose;
+    facing = &(facing->RightOne());
 }
 
-void PoseHandler::Fast() noexcept
+
+void PoseHandler::Fast(void) noexcept
 {
     fast = !fast;
 }
 
-bool PoseHandler::IsFast() const noexcept
+
+bool PoseHandler::IsFast(void) const noexcept
 {
     return fast;
+}
+
+// 查询姿态：组装 Pose 返回
+Pose PoseHandler::Query(void) const noexcept
+{
+    Pose pose;
+    pose.x = point.GetX();
+    pose.y = point.GetY();
+    pose.heading = facing->GetHeading();
+    return pose;
 }
 
 }  // namespace adas

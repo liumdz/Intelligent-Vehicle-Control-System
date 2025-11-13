@@ -1,10 +1,8 @@
 #pragma once
 #include <functional>
 #include "PoseHandler.hpp"
-
 namespace adas
 {
-
 class MoveCommand final
 {
 public:
@@ -15,7 +13,6 @@ public:
         poseHandler.Move();
     };
 };
-
 class TurnLeftCommand final
 {
 public:
@@ -26,7 +23,6 @@ public:
         poseHandler.TurnLeft();
     };
 };
-
 class TurnRightCommand final
 {
 public:
@@ -37,7 +33,6 @@ public:
         poseHandler.TurnRight();
     };
 };
-
 class FastCommand final
 {
 public:
@@ -45,16 +40,31 @@ public:
         poseHandler.Fast();
     };
 };
-
 // 新增：BackCommand（B指令，切换反向状态）
-// 风格与原有命令完全一致：用 operate 成员变量存储执行逻辑
 class BackCommand final
 {
 public:
     const std::function<void(PoseHandler& poseHandler)> operate = [](PoseHandler& poseHandler) noexcept {
-        // 调用 PoseHandler 的 Back() 方法，切换反向状态（后续会实现该方法）
         poseHandler.Back();
     };
 };
-
+// 新增：TurnRoundCommand（TR指令，掉头功能）
+class TurnRoundCommand final
+{
+public:
+    const std::function<void(PoseHandler& poseHandler)> operate = [](PoseHandler& poseHandler) noexcept {
+        if (poseHandler.IsFast()) {
+            // 加速状态：前进1格 → 左转90度 → 前进1格 → 左转90度
+            poseHandler.Move();
+            poseHandler.TurnLeft();
+            poseHandler.Move();
+            poseHandler.TurnLeft();
+        } else {
+            // 正常状态：左转90度 → 前进1格 → 左转90度
+            poseHandler.TurnLeft();
+            poseHandler.Move();
+            poseHandler.TurnLeft();
+        }
+    };
+};
 }  // namespace adas

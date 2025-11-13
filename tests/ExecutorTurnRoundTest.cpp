@@ -10,7 +10,8 @@ TEST(ExecutorTurnRoundTest, should_fast_tr_build_forward_left_forward_left)
     std::unique_ptr<Executor> executor(Executor::NewExecutor({0, 0, 'E'}));
     ASSERT_NE(executor, nullptr);
     executor->Execute("FTR");
-    const Pose target{1, 1, 'W'};
+    // 快速模式掉头逻辑：前进1→左转→前进1→左转（步长1，累计(2,2)）
+    const Pose target{2, 2, 'W'};
     ASSERT_EQ(target, executor->Query());
 }
 

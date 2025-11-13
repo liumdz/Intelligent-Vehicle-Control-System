@@ -40,7 +40,6 @@ public:
         poseHandler.Fast();
     };
 };
-// 新增：BackCommand（B指令，切换反向状态）
 class BackCommand final
 {
 public:
@@ -48,23 +47,22 @@ public:
         poseHandler.Back();
     };
 };
-// 新增：TurnRoundCommand（TR指令，掉头功能）
 class TurnRoundCommand final
 {
 public:
     const std::function<void(PoseHandler& poseHandler)> operate = [](PoseHandler& poseHandler) noexcept {
         if (poseHandler.IsFast()) {
-            // 加速状态：前进1格 → 左转90度 → 前进1格 → 左转90度
+            // 快速模式掉头：前进1格（×步长）→ 左转 → 前进1格（×步长）→ 左转
             poseHandler.Move();
             poseHandler.TurnLeft();
             poseHandler.Move();
             poseHandler.TurnLeft();
         } else {
-            // 正常状态：左转90度 → 前进1格 → 左转90度
+            // 正常模式掉头：左转 → 前进1格（×步长）→ 左转
             poseHandler.TurnLeft();
             poseHandler.Move();
             poseHandler.TurnLeft();
         }
     };
 };
-}  // namespace adas
+}  // namespace ada

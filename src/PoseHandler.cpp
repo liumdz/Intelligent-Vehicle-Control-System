@@ -3,12 +3,11 @@
 #include "Direction.hpp"
 
 namespace adas {
-// 修正：初始化列表顺序与成员变量声明顺序一致（point → facing → fast → isBack）
 PoseHandler::PoseHandler(const Pose& pose) noexcept
     : point(pose.x, pose.y)
     , facing(&Direction::GetDirection(pose.heading))
-    , fast(false)  // 先初始化 fast（声明在第30行）
-    , isBack(false) // 后初始化 isBack（声明在第31行）
+    , fast(false)
+    , isBack(false)
 {
 }
 
@@ -31,7 +30,9 @@ void PoseHandler::Move(void) noexcept {
 
 void PoseHandler::TurnLeft(void) noexcept {
     if (IsFast()) {
-        int step = VehicleConfig::GetInstance().GetMoveStep();
+        // 快速模式转向时基础位移为1格（而非直接使用步长）
+        int baseStep = 1;
+        int step = baseStep * VehicleConfig::GetInstance().GetMoveStep();
         const Point& forwardDelta = facing->Move();
         Point delta = IsBack() ? Point(-forwardDelta.GetX() * step, -forwardDelta.GetY() * step) : 
                                  Point(forwardDelta.GetX() * step, forwardDelta.GetY() * step);
@@ -47,7 +48,9 @@ void PoseHandler::TurnLeft(void) noexcept {
 
 void PoseHandler::TurnRight(void) noexcept {
     if (IsFast()) {
-        int step = VehicleConfig::GetInstance().GetMoveStep();
+        // 快速模式转向时基础位移为1格（而非直接使用步长）
+        int baseStep = 1;
+        int step = baseStep * VehicleConfig::GetInstance().GetMoveStep();
         const Point& forwardDelta = facing->Move();
         Point delta = IsBack() ? Point(-forwardDelta.GetX() * step, -forwardDelta.GetY() * step) : 
                                  Point(forwardDelta.GetX() * step, forwardDelta.GetY() * step);

@@ -29,16 +29,27 @@ void PoseHandler::Move(void) noexcept {
 }
 
 void PoseHandler::TurnLeft(void) noexcept {
-    if (IsFast()) {
-        // 快速模式转向时基础位移为1格（而非直接使用步长）
-        int baseStep = 1;
+    VehicleType vehicleType = VehicleConfig::GetInstance().GetCurrentType();
+    int baseStep = 0;
+
+    // 公交车专属逻辑：普通模式转向前进1格，快速模式前进2格
+    if (vehicleType == VehicleType::BUS) {
+        baseStep = IsFast() ? 2 : 1;
+    } else if (IsFast()) {
+        // 其他车辆快速模式转向前进1格
+        baseStep = 1;
+    }
+
+    // 计算位移
+    if (baseStep > 0) {
         int step = baseStep * VehicleConfig::GetInstance().GetMoveStep();
         const Point& forwardDelta = facing->Move();
-        Point delta = IsBack() ? Point(-forwardDelta.GetX() * step, -forwardDelta.GetY() * step) : 
+        Point delta = IsBack() ? Point(-forwardDelta.GetX() * step, -forwardDelta.GetY() * step) :
                                  Point(forwardDelta.GetX() * step, forwardDelta.GetY() * step);
         point += delta;
     }
 
+    // 转向逻辑（反向状态适配）
     if (IsBack()) {
         facing = &(facing->RightOne());
     } else {
@@ -47,16 +58,27 @@ void PoseHandler::TurnLeft(void) noexcept {
 }
 
 void PoseHandler::TurnRight(void) noexcept {
-    if (IsFast()) {
-        // 快速模式转向时基础位移为1格（而非直接使用步长）
-        int baseStep = 1;
+    VehicleType vehicleType = VehicleConfig::GetInstance().GetCurrentType();
+    int baseStep = 0;
+
+    // 公交车专属逻辑：普通模式转向前进1格，快速模式前进2格
+    if (vehicleType == VehicleType::BUS) {
+        baseStep = IsFast() ? 2 : 1;
+    } else if (IsFast()) {
+        // 其他车辆快速模式转向前进1格
+        baseStep = 1;
+    }
+
+    // 计算位移
+    if (baseStep > 0) {
         int step = baseStep * VehicleConfig::GetInstance().GetMoveStep();
         const Point& forwardDelta = facing->Move();
-        Point delta = IsBack() ? Point(-forwardDelta.GetX() * step, -forwardDelta.GetY() * step) : 
+        Point delta = IsBack() ? Point(-forwardDelta.GetX() * step, -forwardDelta.GetY() * step) :
                                  Point(forwardDelta.GetX() * step, forwardDelta.GetY() * step);
         point += delta;
     }
 
+    // 转向逻辑（反向状态适配）
     if (IsBack()) {
         facing = &(facing->LeftOne());
     } else {
